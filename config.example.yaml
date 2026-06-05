@@ -1,0 +1,4 @@
+# claude api-key 相关配置（复制为 config.yaml 并填入真实值）
+LLM_API_KEY: "sk-你的key"
+BASE_URL: "https://c.loonaai.cn"   # OpenAI 兼容端点
+MODEL: "claude-sonnet-4-6"

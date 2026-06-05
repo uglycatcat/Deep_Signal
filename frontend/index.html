@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anti-Boring-Loading · 重新设计 AI 的 30 秒空白期</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot"></span>
+        <h1>Anti-Boring-Loading</h1>
+        <span class="tag">杀死 AI 思考的「30 秒空白期」</span>
+      </div>
+    </header>
+
+    <main id="chat" class="chat">
+      <div class="welcome">
+        <h2>问点什么吧</h2>
+        <p>等待期不再是干转的圈 —— 你会看到 AI「在为你做什么」、答案「大概长什么样」、还要「等多久」。</p>
+        <div class="chips">
+          <button class="chip" data-q="用 Python 写一个快速排序，并解释思路">写段代码</button>
+          <button class="chip" data-q="列出提升睡眠质量的几个实用方法">列个清单</button>
+          <button class="chip" data-q="对比 SSE 和 WebSocket 的区别与适用场景">做个对比</button>
+          <button class="chip" data-q="为什么天空是蓝色的？">解释原理</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="composer">
+      <textarea id="input" rows="1" placeholder="输入你的问题，回车发送（Shift+回车换行）"></textarea>
+      <button id="send" class="send">发送</button>
+      <button id="stop" class="stop" hidden>停止生成</button>
+    </footer>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
