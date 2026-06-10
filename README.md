@@ -1,7 +1,47 @@
-# Anti-Boring-Loading · 杀死 AI 的「30 秒空白期」
+# 深空讯号 · Deep Space Signal（v2.0）
 
 > 开放式课题：**重新设计 AI 思考的 30 秒空白期**。
 > 提交一个可感知的 Demo + 设计取舍说明。
+>
+> *副标题 / 前身：Anti-Boring-Loading*
+
+## v2.0 一句话
+
+把「AI 聊天 Demo」整体换皮重构成**与遥远外星文明的有延迟双向讯号通讯**：
+用户不是在等 AI 思考，而是在等**讯号穿越深空往返飞行**；并支持**多条讯号并行在途**。
+
+### v2.0 核心交付
+
+- **世界观叙事**：等待 = 讯号在真空中飞行；首 token 延迟 / 流式延迟被重新包装为「讯号往返飞行时间」。
+- **入场欢迎页**：深空主题 + 世界观说明 + 示例讯号 chips。
+- **中央外星联络员**：纯 CSS 几何机器人脸（方眼 + 线嘴，无 emoji / 无图片），情绪状态机与讯号生命周期绑定（`idle / listening / transmitting / waiting / receiving / expressing / distressed`，多条并行时按优先级聚合）。
+- **讯号流布局**：传输日志 / 雷达回波风格（↑ OUT / ↓ IN + 时间戳 + 状态徽章），**非** ChatGPT 气泡。
+- **多讯号并行**：上一条未返回时可继续发射；每条 IN 独立 `AbortController`，自带「中断接收」按钮；另有「中断全部」。
+- **诚实原则**：遥测垫场带 `[垫场]` 标注，不冒充正文；LLM 真实输出一字不改，只改包装。
+
+### 视觉
+
+深蓝黑星场背景（纯 CSS 星点漂移）、青绿 `#00e5c0` + 电蓝 `#3d7cff` accent、等宽字体时间戳、克制的「仪器感」动效（扫描线 / 脉冲 / 慢速 blink）。
+
+### 后端改动（保持 SSE 协议与 `llm.py` 不变）
+
+- `orchestrator.py`：`_STAGES` 文案改为深空飞行语义；最前注入联络员 `system` prompt（统一语气）。
+- `classifier.py`：`_FILLERS` 改为深空主题垫场。
+- `main.py` / `llm.py` / `config.yaml` / SSE 事件类型：**不变**。
+
+### 启动
+
+```bash
+cd /home/anna/MY_WS/0610
+.venv/bin/python -m uvicorn backend.main:app --reload --port 8000
+# 浏览器 http://localhost:8000
+# 慢速飞行调试：DEMO_SLOW=4 .venv/bin/python -m uvicorn backend.main:app --port 8000
+```
+
+---
+
+<details>
+<summary>📡 以下为 v1.0「Anti-Boring-Loading」原始设计说明（保留作历史参考）</summary>
 
 一个基于 **网页前端 + Python 后端** 的 AI 对话框架。核心仍是 AI 问答，
 但真正要解决的问题是：**AI 在「思考 / 流式输出」期间，用户面对的那段无聊、焦虑、
@@ -201,3 +241,5 @@ python -m uvicorn backend.main:app --reload --port 8000
 - ✅ 前端时间线逐阶段点亮（理解→规划→组织→作答）、进度条递进、骨架/垫场/心跳就位
 - ✅ 流式 markdown 渲染干净：代码块、列表、引用、标题、分割线均无裸标记
 - ✅ 可中断（停止生成）、暗色科技风 UI 自适配
+
+</details>

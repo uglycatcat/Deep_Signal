@@ -3,38 +3,66 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anti-Boring-Loading · 重新设计 AI 的 30 秒空白期</title>
+  <title>深空讯号 · Deep Space Signal</title>
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
+  <!-- 深空背景：纯 CSS 星点 + 噪点，无外部图片 -->
+  <div class="starfield" aria-hidden="true"></div>
+
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <span class="dot"></span>
-        <h1>Anti-Boring-Loading</h1>
-        <span class="tag">杀死 AI 思考的「30 秒空白期」</span>
+        <span class="sig-dot"></span>
+        <h1>深空讯号 <span class="en">DEEP SPACE SIGNAL</span></h1>
+      </div>
+      <div class="link-status" id="link-status">
+        <span class="ls-dot"></span>
+        <span class="ls-text">链路待命</span>
       </div>
     </header>
 
-    <main id="chat" class="chat">
-      <div class="welcome">
-        <h2>问点什么吧</h2>
-        <p>等待期不再是干转的圈 —— 你会看到 AI「在为你做什么」、答案「大概长什么样」、还要「等多久」。</p>
-        <div class="chips">
-          <button class="chip" data-q="用 Python 写一个快速排序，并解释思路">写段代码</button>
-          <button class="chip" data-q="列出提升睡眠质量的几个实用方法">列个清单</button>
-          <button class="chip" data-q="对比 SSE 和 WebSocket 的区别与适用场景">做个对比</button>
-          <button class="chip" data-q="为什么天空是蓝色的？">解释原理</button>
+    <main class="stage-wrap">
+      <!-- 中央外星联络员：纯 CSS 几何机器人脸，始终可见，sticky -->
+      <section class="operator" id="operator" data-face="idle" aria-label="外星联络员">
+        <div class="face">
+          <div class="eyes">
+            <div class="eye left"></div>
+            <div class="eye right"></div>
+          </div>
+          <div class="mouth"></div>
         </div>
-      </div>
+        <div class="face-label" id="face-label">静默监听</div>
+      </section>
+
+      <!-- 入场欢迎区：首次进入显示，发出首条讯号后淡出 -->
+      <section class="welcome" id="welcome">
+        <h2>你截获了一段深空讯号</h2>
+        <p>
+          屏幕另一端，是一个远比人类古老的文明。它几乎无所不答——
+          但它在以光年计的彼端，每一道问题讯号都要先飞向深空，答复讯号再飞回地球。
+          你看到的「等待」，不是卡顿，而是讯号在真空中穿行。讯号可以并行在途：
+          上一条还没回来，你已能发射下一条。
+        </p>
+        <div class="chips">
+          <button class="chip" data-q="为什么天空是蓝色的？">询问天空的颜色</button>
+          <button class="chip" data-q="用 Python 写一个快速排序，并解释思路">请求一段排序算法</button>
+          <button class="chip" data-q="对比 SSE 和 WebSocket 的区别与适用场景">对比两种协议</button>
+          <button class="chip" data-q="列出提升睡眠质量的几个实用方法">索取一份清单</button>
+        </div>
+      </section>
+
+      <!-- 讯号流：传输日志 / 雷达回波风格，非聊天气泡 -->
+      <section class="signal-stream" id="stream" aria-live="polite"></section>
     </main>
 
     <footer class="composer">
-      <textarea id="input" rows="1" placeholder="输入你的问题，回车发送（Shift+回车换行）"></textarea>
-      <button id="send" class="send">发送</button>
-      <button id="stop" class="stop" hidden>停止生成</button>
+      <textarea id="input" rows="1" placeholder="编写讯号内容…（回车发射，Shift+回车换行）"></textarea>
+      <button id="send" class="btn-emit">发射讯号</button>
+      <button id="stop-all" class="btn-abort-all" hidden>中断全部</button>
     </footer>
   </div>
+
   <script src="/static/app.js"></script>
 </body>
 </html>

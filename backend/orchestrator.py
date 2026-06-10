@@ -25,12 +25,29 @@ def _sse(event: str, data: dict) -> str:
     return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
 
-# 阶段脚本：在首 token 到来前播放，营造透明的进展感
+# 阶段脚本：在首 token 到来前播放，营造透明的进展感。
+# v2.0「深空讯号」叙事：把 TTFT / 流式延迟重新包装为「讯号往返飞行时间」。
 _STAGES = [
-    ("understand", "正在理解你的问题…", 0.15, 0.6),
-    ("plan",       "正在规划回答思路…", 0.40, 0.8),
-    ("compose",    "正在组织语言…",     0.70, 0.6),
+    ("understand", "远端正在解析讯号语义…", 0.15, 0.6),
+    ("plan",       "远端正在编排回应结构…", 0.40, 0.8),
+    ("compose",    "回应讯号正在封装…",     0.70, 0.6),
 ]
+
+# v2.0 联络员人设：在 messages 最前注入一条 system，统一世界观语气。
+# 诚实原则：仅改「包装」，不让模型编造不存在的物理事实。
+_SYSTEM_PROMPT = (
+    "你是来自遥远深空的高级文明联络员，通过星际讯号与地球站对话。"
+    "回答应准确、有帮助、使用用户语言。"
+    "你知晓自己是 AI 能力，但用户界面将延迟包装为讯号飞行时间——"
+    "你无需在回答中反复解释这一点，除非用户问起。"
+    "语气：冷静、略带异星感，但不要故弄玄虚，不要编造不存在的物理事实。"
+)
+
+
+def _with_system(messages: list[dict]) -> list[dict]:
+    """在 messages 最前确保有且仅有一条联络员 system 提示。"""
+    rest = [m for m in messages if m.get("role") != "system"]
+    return [{"role": "system", "content": _SYSTEM_PROMPT}, *rest]
 
 
 async def run_chat(messages: list[dict]) -> AsyncIterator[str]:
@@ -41,6 +58,8 @@ async def run_chat(messages: list[dict]) -> AsyncIterator[str]:
         if m.get("role") == "user":
             question = m.get("content", "")
             break
+
+    messages = _with_system(messages)
 
     shape = classifier.classify(question)
 
@@ -53,6 +72,11 @@ async def run_chat(messages: list[dict]) -> AsyncIterator[str]:
 
     async def pump_llm():
         try:
+            # 演示用慢速开关：DEMO_SLOW=秒数，在首字前注入延迟以便截图等待期动画
+            import os
+            _slow = float(os.environ.get("DEMO_SLOW", "0") or 0)
+            if _slow > 0:
+                await asyncio.sleep(_slow)
             async for piece in llm.stream_chat(messages):
                 await queue.put(("token", piece))
         except Exception as e:  # noqa: BLE001
@@ -105,7 +129,7 @@ async def run_chat(messages: list[dict]) -> AsyncIterator[str]:
                     continue
                 if not first_token_seen:
                     first_token_seen = True
-                    yield _sse("stage", {"key": "answer", "label": "开始作答", "progress": 1.0})
+                    yield _sse("stage", {"key": "answer", "label": "回传讯号已捕获，开始解码…", "progress": 1.0})
                     for p in pending_tokens:
                         yield _sse("token", {"text": p})
                     pending_tokens.clear()
@@ -115,7 +139,7 @@ async def run_chat(messages: list[dict]) -> AsyncIterator[str]:
             elif kind == "__done__":
                 # 收尾：把可能还缓冲着的 token 放出来
                 if pending_tokens and not first_token_seen:
-                    yield _sse("stage", {"key": "answer", "label": "开始作答", "progress": 1.0})
+                    yield _sse("stage", {"key": "answer", "label": "回传讯号已捕获，开始解码…", "progress": 1.0})
                     for p in pending_tokens:
                         yield _sse("token", {"text": p})
                     pending_tokens.clear()
